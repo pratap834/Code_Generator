@@ -1,0 +1,81 @@
+-- =============================================================================
+-- GENERATED AUDIT TRIGGER: {{ table_meta.trigger_name }}
+-- Table      : {{ table_meta.schema_name }}.{{ table_meta.table_name }}
+-- Department : {{ dept_code }}
+-- Generated  : {{ generated_at }}
+-- Method     : TEMPLATE (Path A — deterministic, no LLM)
+-- =============================================================================
+-- Assumes an audit log table AUD_{{ table_meta.table_name }} exists (or adapt name as needed).
+-- Minimal audit log table DDL (run once manually if needed):
+--   CREATE TABLE {{ table_meta.schema_name }}.AUD_{{ table_meta.table_name[:22] }} (
+--       audit_id    NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+--       pk_value    VARCHAR2(100),
+--       action      VARCHAR2(10),
+--       old_values  CLOB,
+--       new_values  CLOB,
+--       changed_by  VARCHAR2(100) DEFAULT USER,
+--       changed_at  TIMESTAMP DEFAULT SYSTIMESTAMP
+--   );
+-- =============================================================================
+
+CREATE OR REPLACE TRIGGER {{ table_meta.schema_name }}.{{ table_meta.trigger_name }}
+    BEFORE INSERT OR UPDATE OR DELETE
+    ON {{ table_meta.schema_name }}.{{ table_meta.table_name }}
+    FOR EACH ROW
+DECLARE
+    l_action    VARCHAR2(10);
+    l_pk_value  VARCHAR2(100);
+    l_old_vals  CLOB := EMPTY_CLOB();
+    l_new_vals  CLOB := EMPTY_CLOB();
+BEGIN
+    -- Determine DML action
+    IF INSERTING THEN
+        l_action   := 'INSERT';
+        l_pk_value := TO_CHAR(:new.{{ table_meta.pk_column }});
+    ELSIF UPDATING THEN
+        l_action   := 'UPDATE';
+        l_pk_value := TO_CHAR(:old.{{ table_meta.pk_column }});
+    ELSE
+        l_action   := 'DELETE';
+        l_pk_value := TO_CHAR(:old.{{ table_meta.pk_column }});
+    END IF;
+
+    -- Build old-value snapshot (UPDATE and DELETE)
+    IF UPDATING OR DELETING THEN
+        l_old_vals :=
+{%- for col in table_meta.non_pk_columns %}
+            '{{ col.column_name }}=' || NVL(TO_CHAR(:old.{{ col.column_name }}), 'NULL')
+            {%- if not loop.last %} || '|' ||{% endif %}
+
+{%- endfor %};
+    END IF;
+
+    -- Build new-value snapshot (INSERT and UPDATE)
+    IF INSERTING OR UPDATING THEN
+        l_new_vals :=
+{%- for col in table_meta.non_pk_columns %}
+            '{{ col.column_name }}=' || NVL(TO_CHAR(:new.{{ col.column_name }}), 'NULL')
+            {%- if not loop.last %} || '|' ||{% endif %}
+
+{%- endfor %};
+    END IF;
+
+    -- Write audit record
+    INSERT INTO {{ table_meta.schema_name }}.AUD_{{ table_meta.table_name[:22] }}
+        (pk_value, action, old_values, new_values, changed_by, changed_at)
+    VALUES
+        (l_pk_value, l_action, l_old_vals, l_new_vals, USER, SYSTIMESTAMP);
+
+EXCEPTION
+    WHEN OTHERS THEN
+        -- Audit failure must NEVER silently swallow the originating DML.
+        -- Log the error and re-raise so the transaction can be investigated.
+        RAISE_APPLICATION_ERROR(-20099,
+            '{{ table_meta.trigger_name }}: audit log write failed — ' || SQLERRM);
+END {{ table_meta.trigger_name }};
+/
+
+ALTER TRIGGER {{ table_meta.schema_name }}.{{ table_meta.trigger_name }} ENABLE;
+/
+
+-- End of generated audit trigger

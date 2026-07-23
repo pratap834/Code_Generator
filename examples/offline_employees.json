@@ -1,0 +1,190 @@
+{
+  "table_metadata": {
+    "schema_name": "HR",
+    "table_name": "EMPLOYEES",
+    "pk_column": "EMPLOYEE_ID",
+    "pk_type": "NUMBER(6,0)",
+    "columns": [
+      {
+        "column_id": 1,
+        "column_name": "EMPLOYEE_ID",
+        "data_type": "NUMBER",
+        "data_length": null,
+        "data_precision": 6,
+        "data_scale": 0,
+        "nullable": false,
+        "is_pk": true,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": null
+      },
+      {
+        "column_id": 2,
+        "column_name": "FIRST_NAME",
+        "data_type": "VARCHAR2",
+        "data_length": 20,
+        "data_precision": null,
+        "data_scale": null,
+        "nullable": true,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": "B"
+      },
+      {
+        "column_id": 3,
+        "column_name": "LAST_NAME",
+        "data_type": "VARCHAR2",
+        "data_length": 25,
+        "data_precision": null,
+        "data_scale": null,
+        "nullable": false,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": "B"
+      },
+      {
+        "column_id": 4,
+        "column_name": "EMAIL",
+        "data_type": "VARCHAR2",
+        "data_length": 25,
+        "data_precision": null,
+        "data_scale": null,
+        "nullable": false,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": "B"
+      },
+      {
+        "column_id": 5,
+        "column_name": "PHONE_NUMBER",
+        "data_type": "VARCHAR2",
+        "data_length": 20,
+        "data_precision": null,
+        "data_scale": null,
+        "nullable": true,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": "B"
+      },
+      {
+        "column_id": 6,
+        "column_name": "HIRE_DATE",
+        "data_type": "DATE",
+        "data_length": null,
+        "data_precision": null,
+        "data_scale": null,
+        "nullable": false,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": null
+      },
+      {
+        "column_id": 7,
+        "column_name": "JOB_ID",
+        "data_type": "VARCHAR2",
+        "data_length": 10,
+        "data_precision": null,
+        "data_scale": null,
+        "nullable": false,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": "B"
+      },
+      {
+        "column_id": 8,
+        "column_name": "SALARY",
+        "data_type": "NUMBER",
+        "data_length": null,
+        "data_precision": 8,
+        "data_scale": 2,
+        "nullable": true,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": null
+      },
+      {
+        "column_id": 9,
+        "column_name": "COMMISSION_PCT",
+        "data_type": "NUMBER",
+        "data_length": null,
+        "data_precision": 2,
+        "data_scale": 2,
+        "nullable": true,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": null
+      },
+      {
+        "column_id": 10,
+        "column_name": "MANAGER_ID",
+        "data_type": "NUMBER",
+        "data_length": null,
+        "data_precision": 6,
+        "data_scale": 0,
+        "nullable": true,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": null
+      },
+      {
+        "column_id": 11,
+        "column_name": "DEPARTMENT_ID",
+        "data_type": "NUMBER",
+        "data_length": null,
+        "data_precision": 4,
+        "data_scale": 0,
+        "nullable": true,
+        "is_pk": false,
+        "is_fk": false,
+        "has_default": false,
+        "char_used": null
+      }
+    ]
+  },
+  "structured_rules": [
+    {
+      "rule_id": 1,
+      "table_id": 1,
+      "dept_id": 1,
+      "table_name": "EMPLOYEES",
+      "dept_code": "HR",
+      "rule_name": "CHK_SALARY_POSITIVE",
+      "rule_type": "STRUCTURED",
+      "rule_description": "Salary must be positive",
+      "rule_condition": "p_salary > 0",
+      "error_message": "Salary must be positive",
+      "priority": 10,
+      "rule_status": "ACTIVE",
+      "validated_fragment": null,
+      "is_active": true
+    }
+  ],
+  "freeform_rules": [
+    {
+      "rule_id": 2,
+      "table_id": 1,
+      "dept_id": 1,
+      "table_name": "EMPLOYEES",
+      "dept_code": "HR",
+      "rule_name": "CHK_SALARY_JOB_MAX",
+      "rule_type": "FREEFORM",
+      "rule_description": "salary cannot exceed the maximum for the employee's job",
+      "rule_condition": null,
+      "error_message": "Salary exceeds max salary for job",
+      "priority": 20,
+      "rule_status": "ACTIVE",
+      "validated_fragment": null,
+      "is_active": true,
+      "related_tables": "JOBS"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+-- =============================================================================
+-- GENERATED VALIDATION PROCEDURE: {{ table_meta.validation_proc_name }}
+-- Table      : {{ table_meta.schema_name }}.{{ table_meta.table_name }}
+-- Department : {{ dept_code }}
+-- Generated  : {{ generated_at }}
+-- Method     : {{ generation_method }}
+-- Rules      : {{ rules_summary }}
+-- =============================================================================
+-- IMPORTANT (LLM-generated sections):
+--   Sections tagged [LLM-GENERATED] have passed syntax validation but
+--   REQUIRE human review for business-logic correctness.
+--   "Compiled without error" != "logically correct".
+-- =============================================================================
+
+CREATE OR REPLACE PROCEDURE {{ table_meta.schema_name }}.{{ table_meta.validation_proc_name }} (
+    p_action  IN VARCHAR2  -- 'INSERT' | 'UPDATE'
+{%- for col in table_meta.non_pk_columns %},
+    {{ "%-35s"|format(col.param_name) }} IN {{ table_meta.schema_name }}.{{ table_meta.table_name }}.{{ col.column_name }}%TYPE
+{%- endfor %}
+) AS
+    gc_proc  CONSTANT VARCHAR2(100) := '{{ table_meta.schema_name }}.{{ table_meta.validation_proc_name }}';
+BEGIN
+
+    -- =========================================================================
+    -- STRUCTURED VALIDATIONS  (Path A — Template Engine, deterministic)
+    -- =========================================================================
+{% if structured_rules %}
+{% for rule in structured_rules %}
+    -- Rule #{{ rule.rule_id }}: {{ rule.rule_name }} [STRUCTURED]
+    -- {{ rule.rule_description }}
+    IF NOT ({{ rule.rule_condition }}) THEN
+        RAISE_APPLICATION_ERROR(-20001,
+            '{{ rule.error_message | replace("'", "''") }}');
+    END IF;
+
+{% endfor %}
+{% else %}
+    -- No STRUCTURED rules defined for this table/department.
+    NULL;
+{% endif %}
+
+    -- =========================================================================
+    -- CUSTOM / LLM VALIDATIONS  (Path B slot — substituted by generate_hybrid)
+    -- =========================================================================
+    -- If generation_method = TEMPLATE, this block is empty.
+    -- If generation_method = HYBRID, LLM-generated and validated fragments
+    -- are inserted here. Each is tagged [LLM-GENERATED] and requires human review.
+    -- =========================================================================
+{{ custom_validation }}
+    -- =========================================================================
+    -- END OF VALIDATIONS
+    -- =========================================================================
+
+EXCEPTION
+    WHEN OTHERS THEN
+        -- Surface the error with context — never swallow silently.
+        RAISE_APPLICATION_ERROR(-20099,
+            gc_proc || ': unexpected validation error — ' || SQLERRM);
+END {{ table_meta.validation_proc_name }};
+/
+
+-- End of generated validation procedure
